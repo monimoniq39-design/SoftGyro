@@ -693,4 +693,4 @@ public class XposedMod implements IXposedHookLoadPackage {
                 }
         );
     }
-	}
+					}
