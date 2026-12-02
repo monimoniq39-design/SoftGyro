@@ -17,10 +17,10 @@ public class SensorChange {
     };
 
     private static final float NS2S = 1.0F / 1_000_000_000F;
-    // Antes era 0.5F, por eso dejaba pasar todo el ruido del sacudon
-    private static final float LOWPASS_ALPHA = 0.2F;
-    // Nunca dejar que el giro virtual supere esto, recorta los picos locos
-    private static final float MAX_GYRO_RATE = 8.0F;
+    private static final float LOWPASS_ALPHA = 0.35F;
+    private static final float YAW_LOWPASS_ALPHA = 0.6F;
+    private static final float MAX_GYRO_RATE = 12.0F;
+    private static final float DEADZONE = 0.01F;
 
     private static final int DUMMY_GYROSCOPE = 42;
 
@@ -28,6 +28,9 @@ public class SensorChange {
     private final float[] accelerometerValues = new float[3];
 
     private final float[] previousRotationMatrix = new float[9];
+
+    private float lastYawRate = 0F;
+    private float predictedYaw = 0F;
 
     private boolean hasAccelerometer;
     private boolean hasMagnetometer;
@@ -259,8 +262,9 @@ public class SensorChange {
         } else {
 
             for (int i = 0; i < 3; i++) {
+                float alpha = (i == 2) ? YAW_LOWPASS_ALPHA : LOWPASS_ALPHA;
                 filtered[i] = lowPass(
-                        LOWPASS_ALPHA,
+                        alpha,
                         values[i],
                         previous[i]
                 );
@@ -292,8 +296,6 @@ public class SensorChange {
             return angularRates;
         }
 
-        // Si lo sacudis arriba-abajo, el acelerometro se aleja mucho de 9.81
-        // Eso es movimiento lineal, no giro, entonces no lo contamos como giro
         float accMag = (float) Math.sqrt(
                 accelerometerValues[0] * accelerometerValues[0] +
                 accelerometerValues[1] * accelerometerValues[1] +
@@ -368,7 +370,18 @@ public class SensorChange {
         angularRates[2] =
                 angleChange[0] / timeDifference;
 
-        // Recortar picos locos para que nunca se vaya a 3.93 de golpe
+        if (Math.abs(angularRates[2]) < 0.05F && Math.abs(lastYawRate) > 0.05F) {
+            predictedYaw = lastYawRate * 0.9F;
+            angularRates[2] = predictedYaw;
+        } else {
+            lastYawRate = angularRates[2];
+            predictedYaw = angularRates[2];
+        }
+
+        for (int i = 0; i < 3; i++) {
+            if (Math.abs(angularRates[i]) < DEADZONE) angularRates[i] = 0F;
+        }
+
         for (int i = 0; i < 3; i++) {
             if (angularRates[i] > MAX_GYRO_RATE) angularRates[i] = MAX_GYRO_RATE;
             if (angularRates[i] < -MAX_GYRO_RATE) angularRates[i] = -MAX_GYRO_RATE;
@@ -400,4 +413,4 @@ public class SensorChange {
 
         return true;
     }
-}
+            }
