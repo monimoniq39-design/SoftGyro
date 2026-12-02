@@ -1,4 +1,3 @@
-
 package fr.frazew.virtualgyroscope.hooks;
 
 import android.hardware.Sensor;
@@ -7,6 +6,7 @@ import android.util.SparseArray;
 
 import java.lang.reflect.Constructor;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -67,6 +67,9 @@ public class SystemSensorManagerHook {
 
         Set<Integer> occupiedHandles = new HashSet<>();
 
+        // Mapa de handle efectivo, sin tocar el final de SensorModel
+        HashMap<SensorModel, Integer> effectiveHandles = new HashMap<>();
+
         // Examinar los sensores físicos.
         Iterator<Sensor> iterator = fullSensorList.iterator();
 
@@ -111,6 +114,13 @@ public class SystemSensorManagerHook {
             }
         }
 
+        // Arreglo Duplicados: chequeamos duplicados entre virtuales tambien
+        Set<Integer> seenVirtualHandles = new HashSet<>();
+        int nextFreeHandle = 1000;
+        while (occupiedHandles.contains(nextFreeHandle)) {
+            nextFreeHandle++;
+        }
+
         // Comprobar los handles antes de crear sensores.
         for (int i = 0;
              i < XposedMod.sensorsToEmulate.size();
@@ -123,13 +133,28 @@ public class SystemSensorManagerHook {
                 continue;
             }
 
-            if (occupiedHandles.contains(model.handle)) {
+            int effectiveHandle = model.handle;
 
-                throw new IllegalStateException(
-                        "SoftGyro: handle virtual ocupado: "
-                                + model.handle
-                );
+            if (occupiedHandles.contains(effectiveHandle)) {
+                while (occupiedHandles.contains(nextFreeHandle) || seenVirtualHandles.contains(nextFreeHandle)) {
+                    nextFreeHandle++;
+                }
+                XposedBridge.log("SoftGyro: handle ocupado " + effectiveHandle + ", reasignando a " + nextFreeHandle + " para " + model.name);
+                effectiveHandle = nextFreeHandle;
+                nextFreeHandle++;
             }
+
+            if (seenVirtualHandles.contains(effectiveHandle)) {
+                while (occupiedHandles.contains(nextFreeHandle) || seenVirtualHandles.contains(nextFreeHandle)) {
+                    nextFreeHandle++;
+                }
+                XposedBridge.log("SoftGyro: handle duplicado " + effectiveHandle + ", reasignando a " + nextFreeHandle + " para " + model.name);
+                effectiveHandle = nextFreeHandle;
+                nextFreeHandle++;
+            }
+
+            seenVirtualHandles.add(effectiveHandle);
+            effectiveHandles.put(model, effectiveHandle);
         }
 
         // Obtener el constructor de Sensor.
@@ -174,6 +199,8 @@ public class SystemSensorManagerHook {
                 continue;
             }
 
+            int effectiveHandle = effectiveHandles.get(model);
+
             Sensor virtualSensor =
                     (Sensor) constructor.newInstance();
 
@@ -204,7 +231,7 @@ public class SystemSensorManagerHook {
             XposedHelpers.setIntField(
                     virtualSensor,
                     "mHandle",
-                    model.handle
+                    effectiveHandle
             );
 
             XposedHelpers.setIntField(
@@ -239,6 +266,11 @@ public class SystemSensorManagerHook {
                     model.stringType
             );
 
+            setOptionalIntField(virtualSensor, "mPower", 0);
+            setOptionalIntField(virtualSensor, "mFifoReservedEventCount", 0);
+            setOptionalIntField(virtualSensor, "mFifoMaxEventCount", 0);
+            setOptionalIntField(virtualSensor, "mMaxDelay", 1000000);
+
             if (model.permission != null
                     && !"none".equals(model.permission)) {
 
@@ -256,15 +288,15 @@ public class SystemSensorManagerHook {
             if (handleToSensor instanceof SparseArray) {
 
                 ((SparseArray<Sensor>) handleToSensor)
-                        .put(model.handle, virtualSensor);
+                        .put(effectiveHandle, virtualSensor);
 
             } else if (handleToSensor instanceof Map) {
 
                 ((Map<Integer, Sensor>) handleToSensor)
-                        .put(model.handle, virtualSensor);
+                        .put(effectiveHandle, virtualSensor);
             }
 
-            occupiedHandles.add(model.handle);
+            occupiedHandles.add(effectiveHandle);
 
             XposedBridge.log(
                     "SoftGyro: sensor virtual creado: "
@@ -272,7 +304,7 @@ public class SystemSensorManagerHook {
                             + " (tipo "
                             + type
                             + ", handle "
-                            + model.handle
+                            + effectiveHandle
                             + ")"
             );
         }
@@ -294,6 +326,23 @@ public class SystemSensorManagerHook {
 
         } catch (Throwable t) {
 
+            XposedBridge.log(
+                    "SoftGyro: campo opcional no disponible: "
+                            + field
+                            + " - "
+                            + t
+            );
+        }
+    }
+
+    private void setOptionalIntField(
+            Object target,
+            String field,
+            int value
+    ) {
+        try {
+            XposedHelpers.setIntField(target, field, value);
+        } catch (Throwable t) {
             XposedBridge.log(
                     "SoftGyro: campo opcional no disponible: "
                             + field
