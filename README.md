@@ -1,2 +1,7 @@
-# SoftGyro
-SoftGyro - Homenaje y mejora del clásico VirtualSensor de frazew.  El original era el mejor para Android 4 a 6. SoftGyro lo trae a 2026: mismo concepto, pero con compatibilidad para Android moderno, más estable y más rápido para juegos. Respeto total al proyecto original
+SoftGyro es un módulo LSPosed que crea un giroscopio virtual en celulares que no tienen giroscopio físico.
+
+Toma el clásico proyecto VirtualSensor (2018) que solo andaba hasta Android 6, y lo adapta para Android 10 en adelante, con filtro más suave, recorte de picos, detector de sacudones y soporte para Mapy SparseArray.
+
+Con SoftGyro podés jugar juegos de carreras con inclinación, usar apps de VR / AR como Pokémon GO, Forsaken AR, Street View y YouTube 360°, sin tener el sensor de verdad.
+
+Requisitos: Android 10+, LSPosed / KernelSU-Next, acelerómetro y brújula.
