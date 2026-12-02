@@ -1,4 +1,3 @@
-
 package fr.frazew.virtualgyroscope;
 
 import android.content.Context;
@@ -339,6 +338,21 @@ public class XposedMod implements IXposedHookLoadPackage {
         return null;
     }
 
+    private static VirtualRegistration findAnyRegistration(
+            SensorManager manager,
+            SensorEventListener listener
+    ) {
+        synchronized (registrations) {
+            for (VirtualRegistration registration : registrations) {
+                if (registration.manager == manager
+                        && registration.realListener == listener) {
+                    return registration;
+                }
+            }
+        }
+        return null;
+    }
+
     private static void removeRegistration(
             VirtualRegistration registration
     ) {
@@ -385,15 +399,19 @@ public class XposedMod implements IXposedHookLoadPackage {
                             return;
                         }
 
-                       int period = (Integer) args[2];
+                        int period = (Integer) args[2];
 
-                      // Forzar a que sea mas rapido para juegos
-                       if (period > 10000) {
-                       period = 10000;
-                       param.args[2] = period;
-                       
-					   }
- 
+                        // Forzar a que sea mas rapido para juegos
+                        if (period > 10000) {
+                            period = 10000;
+                            param.args[2] = period;
+                        }
+
+                        // LOS 2 AL MAXIMO: acelerometro y brujula en FASTEST = 0
+                        // Antes accel era 10000 y mag era 0, ahora los 2 en 0
+                        int accelPeriod = 0;
+                        int magPeriod = 0;
+
                         Handler handler = null;
                         Integer latency = null;
 
@@ -437,28 +455,66 @@ public class XposedMod implements IXposedHookLoadPackage {
                             special = existing.virtualListener;
 
                         } else {
-                            special = new VirtualSensorListener(
-                                    listener,
-                                    sensor
-                            );
+                            VirtualRegistration any = findAnyRegistration(sm, listener);
+                            if (any != null) {
+                                special = any.virtualListener;
+                            } else {
+                                special = new VirtualSensorListener(
+                                        listener,
+                                        sensor
+                                );
+                            }
                         }
 
-                        boolean accelRegistered = registerWith(
-                                sm,
-                                special,
-                                accel,
-                                period,
-                                latency,
-                                handler
-                        );
+                        boolean alreadyRegistered = findAnyRegistration(sm, listener) != null && existing == null && findRegistration(sm, listener, sensor) == null;
+                        boolean needRegisterSensors = (findAnyRegistration(sm, listener) == null);
 
-                        if (!accelRegistered) {
-
-                            XposedBridge.log(
-                                    "SoftGyro: fallo al registrar acelerometro"
+                        if (needRegisterSensors) {
+                            boolean accelRegistered = registerWith(
+                                    sm,
+                                    special,
+                                    accel,
+                                    accelPeriod,
+                                    latency,
+                                    handler
                             );
 
-                            if (existing != null) {
+                            if (!accelRegistered) {
+
+                                XposedBridge.log(
+                                        "SoftGyro: fallo al registrar acelerometro"
+                                );
+
+                                if (existing != null) {
+                                    XposedHelpers.callMethod(
+                                            sm,
+                                            "unregisterListenerImpl",
+                                            special,
+                                            null
+                                    );
+
+                                    removeRegistration(existing);
+                                }
+
+                                param.setResult(false);
+                                return;
+                            }
+
+                            boolean magRegistered = registerWith(
+                                    sm,
+                                    special,
+                                    mag,
+                                    magPeriod,
+                                    latency,
+                                    handler
+                            );
+
+                            if (!magRegistered) {
+
+                                XposedBridge.log(
+                                        "SoftGyro: fallo al registrar magnetometro"
+                                );
+
                                 XposedHelpers.callMethod(
                                         sm,
                                         "unregisterListenerImpl",
@@ -466,41 +522,13 @@ public class XposedMod implements IXposedHookLoadPackage {
                                         null
                                 );
 
-                                removeRegistration(existing);
+                                if (existing != null) {
+                                    removeRegistration(existing);
+                                }
+
+                                param.setResult(false);
+                                return;
                             }
-
-                            param.setResult(false);
-                            return;
-                        }
-
-                        boolean magRegistered = registerWith(
-                                sm,
-                                special,
-                                mag,
-                                period,
-                                latency,
-                                handler
-                        );
-
-                        if (!magRegistered) {
-
-                            XposedBridge.log(
-                                    "SoftGyro: fallo al registrar magnetometro"
-                            );
-
-                            XposedHelpers.callMethod(
-                                    sm,
-                                    "unregisterListenerImpl",
-                                    special,
-                                    null
-                            );
-
-                            if (existing != null) {
-                                removeRegistration(existing);
-                            }
-
-                            param.setResult(false);
-                            return;
                         }
 
                         if (existing == null) {
@@ -665,4 +693,4 @@ public class XposedMod implements IXposedHookLoadPackage {
                 }
         );
     }
-}
+	}
