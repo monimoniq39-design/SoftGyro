@@ -1,5 +1,7 @@
 SoftGyro
 
+Descarga Aquí APK: https://github.com/monimoniq39-design/SoftGyro/releases#release-v0.1-BETA
+
 Giroscopio virtual para Android 10+ en dispositivos sin giroscopio físico.
 
 SoftGyro es un módulo de LSPosed basado en el proyecto clásico VirtualSensor de frazew, reescrito y modernizado para dispositivos Android actuales.
