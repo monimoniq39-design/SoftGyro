@@ -1,4 +1,4 @@
-SoftGyro
+# SoftGyro - Giroscopio Virtual para Android
 
 Descarga Aquí Última Versión APK: https://github.com/monimoniq39-design/SoftGyro/releases/tag/v02BETA
 
