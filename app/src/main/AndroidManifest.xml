@@ -4,6 +4,12 @@
     <!-- Permiso para que en Android 12+ te deje usar periodo 10000, si no te lo baja a 20000 solo -->
     <uses-permission android:name="android.permission.HIGH_SAMPLING_RATE_SENSORS" />
 
+    <!-- Permiso de internet usado unicamente para buscar y descargar actualizaciones desde GitHub (no recopila datos) -->
+    <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- Permiso para permitir instalar el APK de actualizacion descargado -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
+
     <application
         android:allowBackup="true"
         android:icon="@mipmap/ic_launcher"
