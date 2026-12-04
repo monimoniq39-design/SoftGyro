@@ -1,8 +1,8 @@
 # SoftGyro - Giroscopio Virtual para Android
 
-**[Descarga Aquí la Última Versión APK (v0.2-BETA)](https://github.com/monimoniq39-design/SoftGyro/releases/tag/v02BETA)**
+**[Descarga Aquí la Última Versión APK (v0.3-BETA)](https://github.com/monimoniq39-design/SoftGyro/releases/tag/v0.3-BETA)**
 
-Giroscopio virtual para **Android 10 a 16** en dispositivos sin giroscopio físico.
+Giroscopio virtual para **Android 10 a 16** en dispositivos sin giroscopio físico. **Android 17 con soporte experimental.**
 
 **SoftGyro** es un módulo de LSPosed basado en el proyecto clásico *VirtualSensor* de frazew, reescrito y modernizado para dispositivos Android actuales. Utiliza los sensores físicos disponibles (acelerómetro y magnetómetro) para generar datos de sensores virtuales en tiempo real:
 
@@ -10,6 +10,7 @@ Giroscopio virtual para **Android 10 a 16** en dispositivos sin giroscopio físi
 * Vector de rotación (`TYPE_ROTATION_VECTOR`).
 * Sensor de gravedad (`TYPE_GRAVITY`).
 * Aceleración lineal (`TYPE_LINEAR_ACCELERATION`).
+* Vector de rotación de juego (`TYPE_GAME_ROTATION_VECTOR`).
 
 > «Respeto total al proyecto original de frazew. VirtualSensor fue una gran solución para Android 4 y la realidad virtual de aquella época. SoftGyro busca llevar esa idea a los dispositivos Android modernos de 2026.»
 
@@ -19,10 +20,19 @@ Giroscopio virtual para **Android 10 a 16** en dispositivos sin giroscopio físi
 
 | Característica | VirtualSensor (Proyecto Original) | SoftGyro (Actual) |
 | :--- | :--- | :--- |
-| **Compatibilidad Android** | Android 4.0 a 6.0 (KitKat - Marshmallow) | Android 10 a 16 (API 29+) |
+| **Compatibilidad Android** | Android 4.0 a 6.0 (KitKat - Marshmallow) | Android 10 a 16 (API 29+) + Android 17 experimental |
 | **Motor de Inyección** | Xposed Framework clásico (global) | LSPosed / Zygisk (aislado por aplicación) |
 | **Arquitectura** | 32 bits (`armeabi-v7a`) | 64 bits moderno (`arm64-v8a`) |
 | **Velocidad de Muestreo** | Fija / limitada por el sistema antiguo | `SENSOR_DELAY_FASTEST` (`0` ms) con predicción de Yaw |
+
+---
+
+## Novedades v0.3-BETA
+
+* **Buscador de actualizaciones integrado:** Ya no tenés que ingresar manualmente a 【entity-GitHub¦canonical_name=GitHub】 para ver si hay novedades. Tocá el botón **"Buscar actualizaciones"** en la pantalla principal para revisar si hay una versión nueva y descargar el APK directo en tu teléfono.
+* **Transparencia en permisos:** Se agregaron permisos de internet y descarga usados exclusivamente para conectarse con 【entity-GitHub¦canonical_name=GitHub】 y bajar las actualizaciones (sin recopilar ningún dato personal).
+* **Optimización de memoria y estabilidad:** Limpieza de código interno en `SensorChange.java` y `XposedMod.java` para evitar fugas de memoria al sacudir el dispositivo o cerrar juegos.
+* **Soporte mejorado para Game Rotation Vector:** Optimización en el cálculo de inclinación usando el acelerómetro.
 
 ---
 
@@ -32,8 +42,8 @@ Si tu dispositivo **no** tiene giroscopio físico, SoftGyro proporciona un senso
 
 * **Juegos de carreras:** Asphalt 9, Real Racing 3 y títulos con dirección por inclinación.
 * **Realidad virtual (VR):** Aplicaciones con seguimiento de orientación como YouTube 360° y VR Roller Coaster.
-* **Realidad aumentada (AR):** Pokémon GO (modo RA), Forsaken AR y Google Play Services for AR.
-* **Shooters con control giroscópico:** PUBG Mobile, Free Fire y juegos compatibles con apuntado por movimiento.
+* **Realidad aumentada (AR):** 【entity-Pokémon GO¦canonical_name=Pokémon GO】 (modo RA), Forsaken AR y Google Play Services for AR.
+* **Shooters con control giroscópico:** 【entity-PUBG Mobile¦canonical_name=PUBG Mobile】, 【entity-Free Fire¦canonical_name=Free Fire】 y juegos compatibles con apuntado por movimiento.
 
 > **Importante:** La compatibilidad depende de cómo cada aplicación detecta los sensores. Un giroscopio virtual calcula la rotación mediante software y no ofrece la misma precisión que un chip físico.
 
@@ -42,15 +52,17 @@ Si tu dispositivo **no** tiene giroscopio físico, SoftGyro proporciona un senso
 ## Requisitos
 
 1. **Android 10 o superior** (API 29+ hasta Android 16).
-2. **Acceso Root** mediante Magisk, KernelSU o KernelSU-Next.
-3. **LSPosed** instalado y activo.
-4. **Acelerómetro físico** funcional.
-5. **Magnetómetro físico** (brújula) funcional.
+2. **Android 17 (API 37): soporte experimental.** Quizás funcione, todavía está en pruebas. Si lo probás en Android 17, reportá cómo te fue.
+3. **Acceso Root** mediante 【entity-Magisk¦canonical_name=Magisk】, KernelSU o KernelSU-Next.
+4. **LSPosed** instalado y activo.
+5. **Acelerómetro físico** funcional.
+6. **Magnetómetro físico** (brújula) funcional.
 
 ### Limitaciones
 * Diseñado exclusivamente para dispositivos sin giroscopio físico.
 * No funcionará si el teléfono carece de magnetómetro (brújula).
 * Requiere que LSPosed pueda inyectar *hooks* en el proceso de la aplicación destino.
+* En Android 17, Google cambió permisos de red local y seguridad. Es posible que algunos juegos necesiten permisos extra o que LSPosed todavía no esté 100% adaptado.
 
 ---
 
@@ -59,14 +71,14 @@ Si tu dispositivo **no** tiene giroscopio físico, SoftGyro proporciona un senso
 **LEÉ TODOS LOS PASOS ANTES DE REPORTAR UN FALLO.**
 
 ### Paso 1. Instalar el APK
-1. Descargá el APK desde la sección [Releases](https://github.com/monimoniq39-design/SoftGyro/releases/tag/v02BETA).
+1. Descargá el APK desde la sección [Releases](https://github.com/monimoniq39-design/SoftGyro/releases/tag/v0.3-BETA).
 2. Instalalo normalmente en tu dispositivo.
 3. Abrí la aplicación al menos una vez para verificar la instalación.
 
 ### Paso 2. Activar el módulo en LSPosed
 1. Abrí **LSPosed** y entrá en la pestaña **Módulos**.
 2. Buscá y activá **SoftGyro**.
-3. Entrá en **Alcance (Scope)** y seleccioná las aplicaciones donde querés usar el giroscopio (por ejemplo: *YouTube, Pokémon GO, Asphalt 9, Forsaken AR, Sensor Test*).
+3. Entrá en **Alcance (Scope)** y seleccioná las aplicaciones donde querés usar el giroscopio (por ejemplo: *YouTube, 【entity-Pokémon GO¦canonical_name=Pokémon GO】, Asphalt 9, Forsaken AR, Sensor Test*).
 
 > **IMPORTANTE:** Si una aplicación no está marcada en el alcance, LSPosed no aplicará los *hooks* de SoftGyro en ella.
 
@@ -80,7 +92,7 @@ Si tu dispositivo **no** tiene giroscopio físico, SoftGyro proporciona un senso
 
 ---
 
-## Configuración Interna (Actualizado a v0.2-BETA)
+## Configuración Interna (Actualizado a v0.3-BETA)
 
 SoftGyro procesa las lecturas físicas mediante filtros matemáticos para evitar temblores y mejorar la respuesta horizontal:
 
@@ -107,6 +119,9 @@ Verificá esta lista:
 * ¿Marcaste la aplicación específica (y *Google Play Services for AR* si usás RA) en el **Alcance (Scope)**?
 * ¿Reiniciaste el teléfono y forzaste la detención de la app?
 * ¿Confirmaste con una app de diagnóstico que tu teléfono tiene **brújula/magnetómetro** físico?
+
+**¿Funciona en Android 17?**
+Quizás. En Android 17 el soporte es experimental. Puede que ande igual que en Android 16, pero como Google cambió cosas de seguridad y permisos, todavía está en pruebas. Si lo probás, contanos.
 
 **¿Funciona en iPhone (iOS)?**
 No. SoftGyro está desarrollado exclusivamente para Android y depende de la arquitectura de LSPosed.
