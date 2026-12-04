@@ -3,6 +3,7 @@ package fr.frazew.virtualgyroscope.hooks;
 import android.hardware.Sensor;
 import android.hardware.SensorManager;
 import android.os.Build;
+
 import android.util.SparseArray;
 
 import de.robv.android.xposed.XposedBridge;
@@ -14,6 +15,11 @@ public class SensorChange {
 
     private static final float[] GRAVITY = {
             0F, 0F, 9.81F
+    };
+
+    // Arreglos reutilizables y constantes
+    private static final float[] ZERO_VALUES = {
+            0F, 0F, 0F
     };
 
     private static final float NS2S = 1.0F / 1_000_000_000F;
@@ -29,7 +35,7 @@ public class SensorChange {
 
     private final float[] previousRotationMatrix = new float[9];
 
-    // Arrays reutilizables para no crear basura - Arreglo Problema E
+    // Arrays reutilizables para evitar asignaciones innecesarias
     private final float[] reuseRotationMatrix = new float[9];
     private final float[] reuseGravityRot = new float[3];
     private final float[] reuseAngleChange = new float[3];
@@ -133,129 +139,153 @@ public class SensorChange {
 
         listener.sensorRef = null;
 
-        if (!hasAccelerometer || !hasMagnetometer) {
+        // Comprobación básica: todos necesitan acelerómetro
+        if (!hasAccelerometer) {
             return null;
         }
 
-        if (sensorType == Sensor.TYPE_GYROSCOPE ||
-                sensorType == DUMMY_GYROSCOPE) {
+        // ==========================================
+        // GAME ROTATION VECTOR - SIN MAGNETÓMETRO
+        // ==========================================
 
-            if (previousTimestamp == 0L) {
-                previousTimestamp = timestamp;
-                return sensorLowPass(values, sensorType);
-            }
-
-            long delta = timestamp - previousTimestamp;
-            previousTimestamp = timestamp;
-
-            if (delta <= 0L || delta > 1_000_000_000L) {
-                hasPreviousRotation = false;
-                return sensorLowPass(values, sensorType);
-            }
-
-            float timeDifference = delta * NS2S;
-
-            values = getGyroscopeValues(timeDifference);
-
-        } else if (
-                sensorType == Sensor.TYPE_ROTATION_VECTOR ||
-                (Build.VERSION.SDK_INT >= 19 &&
-                        sensorType == Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR)
-        ) {
-
-            float[] rotationMatrix = new float[9];
-
-            if (!SensorManager.getRotationMatrix(
-                    rotationMatrix,
-                    null,
-                    accelerometerValues,
-                    magneticValues
-            )) {
-                return null;
-            }
-
-            float[] quaternion =
-                    Util.rotationMatrixToQuaternion(rotationMatrix);
-
-            values[0] = quaternion[1];
-            values[1] = quaternion[2];
-            values[2] = quaternion[3];
-
-        } else if (Build.VERSION.SDK_INT >= 18 &&
+        if (Build.VERSION.SDK_INT >= 18 &&
                 sensorType == Sensor.TYPE_GAME_ROTATION_VECTOR) {
 
-            // Arreglo Problema C: Game Rotation Vector SIN magnetometro
-            // Solo acelerometro, yaw en 0, solo inclinacion
+            // Funciona únicamente con acelerómetro.
+            // No necesita brújula física.
+
             float[] quaternion = getGameRotationQuaternion();
 
             values[0] = quaternion[1];
             values[1] = quaternion[2];
             values[2] = quaternion[3];
 
-        } else if (sensorType == Sensor.TYPE_GRAVITY) {
-
-            float[] rotationMatrix = new float[9];
-
-            if (!SensorManager.getRotationMatrix(
-                    rotationMatrix,
-                    null,
-                    accelerometerValues,
-                    magneticValues
-            )) {
-                return null;
-            }
-
-            values[0] = GRAVITY[0] * rotationMatrix[0]
-                    + GRAVITY[1] * rotationMatrix[3]
-                    + GRAVITY[2] * rotationMatrix[6];
-
-            values[1] = GRAVITY[0] * rotationMatrix[1]
-                    + GRAVITY[1] * rotationMatrix[4]
-                    + GRAVITY[2] * rotationMatrix[7];
-
-            values[2] = GRAVITY[0] * rotationMatrix[2]
-                    + GRAVITY[1] * rotationMatrix[5]
-                    + GRAVITY[2] * rotationMatrix[8];
-
-        } else if (sensorType == Sensor.TYPE_LINEAR_ACCELERATION) {
-
-            float[] rotationMatrix = new float[9];
-
-            if (!SensorManager.getRotationMatrix(
-                    rotationMatrix,
-                    null,
-                    accelerometerValues,
-                    magneticValues
-            )) {
-                return null;
-            }
-
-            float gravityX =
-                    GRAVITY[0] * rotationMatrix[0]
-                    + GRAVITY[1] * rotationMatrix[3]
-                    + GRAVITY[2] * rotationMatrix[6];
-
-            float gravityY =
-                    GRAVITY[0] * rotationMatrix[1]
-                    + GRAVITY[1] * rotationMatrix[4]
-                    + GRAVITY[2] * rotationMatrix[7];
-
-            float gravityZ =
-                    GRAVITY[0] * rotationMatrix[2]
-                    + GRAVITY[1] * rotationMatrix[5]
-                    + GRAVITY[2] * rotationMatrix[8];
-
-            values[0] = accelerometerValues[0] - gravityX;
-            values[1] = accelerometerValues[1] - gravityY;
-            values[2] = accelerometerValues[2] - gravityZ;
-
         } else {
-            return null;
+
+            // Los demás sensores de esta implementación
+            // necesitan acelerómetro y magnetómetro.
+
+            if (!hasMagnetometer) {
+                return null;
+            }
+
+            if (sensorType == Sensor.TYPE_GYROSCOPE ||
+                    sensorType == DUMMY_GYROSCOPE) {
+
+                if (previousTimestamp == 0L) {
+                    previousTimestamp = timestamp;
+                    return sensorLowPass(values, sensorType);
+                }
+
+                long delta = timestamp - previousTimestamp;
+                previousTimestamp = timestamp;
+
+                if (delta <= 0L ||
+                        delta > 1_000_000_000L) {
+
+                    hasPreviousRotation = false;
+
+                    return sensorLowPass(values, sensorType);
+                }
+
+                float timeDifference = delta * NS2S;
+
+                values = getGyroscopeValues(timeDifference);
+
+            } else if (
+                    sensorType == Sensor.TYPE_ROTATION_VECTOR ||
+                    (Build.VERSION.SDK_INT >= 19 &&
+                            sensorType == Sensor.TYPE_GEOMAGNETIC_ROTATION_VECTOR)
+            ) {
+
+                float[] rotationMatrix = new float[9];
+
+                if (!SensorManager.getRotationMatrix(
+                        rotationMatrix,
+                        null,
+                        accelerometerValues,
+                        magneticValues
+                )) {
+                    return null;
+                }
+
+                float[] quaternion =
+                        Util.rotationMatrixToQuaternion(rotationMatrix);
+
+                values[0] = quaternion[1];
+                values[1] = quaternion[2];
+                values[2] = quaternion[3];
+
+            } else if (sensorType == Sensor.TYPE_GRAVITY) {
+
+                float[] rotationMatrix = new float[9];
+
+                if (!SensorManager.getRotationMatrix(
+                        rotationMatrix,
+                        null,
+                        accelerometerValues,
+                        magneticValues
+                )) {
+                    return null;
+                }
+
+                values[0] = GRAVITY[0] * rotationMatrix[0]
+                        + GRAVITY[1] * rotationMatrix[3]
+                        + GRAVITY[2] * rotationMatrix[6];
+
+                values[1] = GRAVITY[0] * rotationMatrix[1]
+                        + GRAVITY[1] * rotationMatrix[4]
+                        + GRAVITY[2] * rotationMatrix[7];
+
+                values[2] = GRAVITY[0] * rotationMatrix[2]
+                        + GRAVITY[1] * rotationMatrix[5]
+                        + GRAVITY[2] * rotationMatrix[8];
+
+            } else if (sensorType == Sensor.TYPE_LINEAR_ACCELERATION) {
+
+                float[] rotationMatrix = new float[9];
+
+                if (!SensorManager.getRotationMatrix(
+                        rotationMatrix,
+                        null,
+                        accelerometerValues,
+                        magneticValues
+                )) {
+                    return null;
+                }
+
+                float gravityX =
+                        GRAVITY[0] * rotationMatrix[0]
+                        + GRAVITY[1] * rotationMatrix[3]
+                        + GRAVITY[2] * rotationMatrix[6];
+
+                float gravityY =
+                        GRAVITY[0] * rotationMatrix[1]
+                        + GRAVITY[1] * rotationMatrix[4]
+                        + GRAVITY[2] * rotationMatrix[7];
+
+                float gravityZ =
+                        GRAVITY[0] * rotationMatrix[2]
+                        + GRAVITY[1] * rotationMatrix[5]
+                        + GRAVITY[2] * rotationMatrix[8];
+
+                values[0] = accelerometerValues[0] - gravityX;
+                values[1] = accelerometerValues[1] - gravityY;
+                values[2] = accelerometerValues[2] - gravityZ;
+
+            } else {
+                return null;
+            }
         }
 
+        // ==========================================
+        // VALIDACIÓN DE RESULTADOS
+        // ==========================================
+
         if (!isValid(values)) {
+
             XposedBridge.log(
-                    "VirtualSensor: Invalid sensor values detected"
+                    "SoftGyro: Invalid sensor values detected"
             );
 
             return null;
@@ -264,18 +294,29 @@ public class SensorChange {
         return sensorLowPass(values, sensorType);
     }
 
+    // ==========================================
+    // GAME ROTATION QUATERNION
+    // ==========================================
+
     private float[] getGameRotationQuaternion() {
-        // Solo con acelerometro: calculamos inclinacion, yaw = 0
+
+        // Solo acelerómetro: yaw = 0
+
         float ax = accelerometerValues[0];
         float ay = accelerometerValues[1];
         float az = accelerometerValues[2];
 
-        float norm = (float) Math.sqrt(ax * ax + ay * ay + az * az);
+        float norm = (float) Math.sqrt(
+                ax * ax + ay * ay + az * az
+        );
+
         if (norm == 0F) {
+
             reuseQuaternion[0] = 1F;
             reuseQuaternion[1] = 0F;
             reuseQuaternion[2] = 0F;
             reuseQuaternion[3] = 0F;
+
             return reuseQuaternion;
         }
 
@@ -283,24 +324,42 @@ public class SensorChange {
         ay /= norm;
         az /= norm;
 
-        // Pitch y Roll desde acelerometro, sin magnetometro
-        float pitch = (float) Math.atan2(-ax, Math.sqrt(ay * ay + az * az));
+        // Pitch y Roll desde acelerómetro
+
+        float pitch = (float) Math.atan2(
+                -ax,
+                Math.sqrt(ay * ay + az * az)
+        );
+
         float roll = (float) Math.atan2(ay, az);
 
         float cy = 1F;
         float sy = 0F;
+
         float cp = (float) Math.cos(pitch * 0.5F);
         float sp = (float) Math.sin(pitch * 0.5F);
+
         float cr = (float) Math.cos(roll * 0.5F);
         float sr = (float) Math.sin(roll * 0.5F);
 
-        reuseQuaternion[0] = cr * cp * cy + sr * sp * sy;
-        reuseQuaternion[1] = sr * cp * cy - cr * sp * sy;
-        reuseQuaternion[2] = cr * sp * cy + sr * cp * sy;
-        reuseQuaternion[3] = cr * cp * sy - sr * sp * cy;
+        reuseQuaternion[0] =
+                cr * cp * cy + sr * sp * sy;
+
+        reuseQuaternion[1] =
+                sr * cp * cy - cr * sp * sy;
+
+        reuseQuaternion[2] =
+                cr * sp * cy + sr * cp * sy;
+
+        reuseQuaternion[3] =
+                cr * cp * sy - sr * sp * cy;
 
         return reuseQuaternion;
     }
+
+    // ==========================================
+    // LOW PASS FILTER
+    // ==========================================
 
     private float[] sensorLowPass(
             float[] values,
@@ -308,22 +367,32 @@ public class SensorChange {
     ) {
 
         float[] previous = filterValues.get(sensorType);
+
         float[] filtered = new float[3];
 
         if (previous == null) {
 
-            System.arraycopy(values, 0, filtered, 0, 3);
+            System.arraycopy(
+                    values, 0,
+                    filtered, 0, 3
+            );
 
         } else {
 
             for (int i = 0; i < 3; i++) {
-                // Arreglo Problema B: Yaw solo para giroscopio
+
                 float alpha;
-                if ((sensorType == Sensor.TYPE_GYROSCOPE || sensorType == DUMMY_GYROSCOPE) && i == 2) {
+
+                if ((sensorType == Sensor.TYPE_GYROSCOPE ||
+                        sensorType == DUMMY_GYROSCOPE) && i == 2) {
+
                     alpha = YAW_LOWPASS_ALPHA;
+
                 } else {
+
                     alpha = LOWPASS_ALPHA;
                 }
+
                 filtered[i] = lowPass(
                         alpha,
                         values[i],
@@ -342,8 +411,13 @@ public class SensorChange {
             float value,
             float previous
     ) {
+
         return previous + alpha * (value - previous);
     }
+
+    // ==========================================
+    // VIRTUAL GYROSCOPE
+    // ==========================================
 
     private float[] getGyroscopeValues(
             float timeDifference
@@ -356,7 +430,8 @@ public class SensorChange {
         if (timeDifference <= 0F ||
                 !hasAccelerometer ||
                 !hasMagnetometer) {
-            return new float[]{reuseAngularRates[0], reuseAngularRates[1], reuseAngularRates[2]};
+
+            return ZERO_VALUES;
         }
 
         float accMag = (float) Math.sqrt(
@@ -365,8 +440,10 @@ public class SensorChange {
                 accelerometerValues[2] * accelerometerValues[2]
         );
 
+        // Evita movimientos bruscos y lecturas incorrectas
         if (Math.abs(accMag - 9.81F) > 3.0F) {
-            return new float[3];
+
+            return ZERO_VALUES;
         }
 
         if (!SensorManager.getRotationMatrix(
@@ -375,7 +452,8 @@ public class SensorChange {
                 accelerometerValues,
                 magneticValues
         )) {
-            return new float[]{reuseAngularRates[0], reuseAngularRates[1], reuseAngularRates[2]};
+
+            return ZERO_VALUES;
         }
 
         reuseGravityRot[0] =
@@ -399,7 +477,8 @@ public class SensorChange {
                 reuseGravityRot,
                 magneticValues
         )) {
-            return new float[]{reuseAngularRates[0], reuseAngularRates[1], reuseAngularRates[2]};
+
+            return ZERO_VALUES;
         }
 
         if (!hasPreviousRotation) {
@@ -411,7 +490,7 @@ public class SensorChange {
 
             hasPreviousRotation = true;
 
-            return new float[]{reuseAngularRates[0], reuseAngularRates[1], reuseAngularRates[2]};
+            return ZERO_VALUES;
         }
 
         SensorManager.getAngleChange(
@@ -429,18 +508,27 @@ public class SensorChange {
         reuseAngularRates[2] =
                 reuseAngleChange[0] / timeDifference;
 
-        // Arreglo Problema A: Prediccion con caducidad de 100ms
+        // Predicción de yaw con caducidad de 100 ms
+
         long now = System.currentTimeMillis();
-        if (Math.abs(reuseAngularRates[2]) < 0.05F && Math.abs(lastYawRate) > 0.05F) {
+
+        if (Math.abs(reuseAngularRates[2]) < 0.05F &&
+                Math.abs(lastYawRate) > 0.05F) {
+
             if (now - lastYawTime < 100L) {
+
                 predictedYaw = lastYawRate * 0.9F;
                 reuseAngularRates[2] = predictedYaw;
+
             } else {
+
                 reuseAngularRates[2] = 0F;
                 lastYawRate = 0F;
                 predictedYaw = 0F;
             }
+
         } else {
+
             lastYawRate = reuseAngularRates[2];
             predictedYaw = reuseAngularRates[2];
             lastYawTime = now;
@@ -449,10 +537,21 @@ public class SensorChange {
         float[] result = new float[3];
 
         for (int i = 0; i < 3; i++) {
+
             float v = reuseAngularRates[i];
-            if (Math.abs(v) < DEADZONE) v = 0F;
-            if (v > MAX_GYRO_RATE) v = MAX_GYRO_RATE;
-            if (v < -MAX_GYRO_RATE) v = -MAX_GYRO_RATE;
+
+            if (Math.abs(v) < DEADZONE) {
+                v = 0F;
+            }
+
+            if (v > MAX_GYRO_RATE) {
+                v = MAX_GYRO_RATE;
+            }
+
+            if (v < -MAX_GYRO_RATE) {
+                v = -MAX_GYRO_RATE;
+            }
+
             result[i] = v;
         }
 
@@ -463,8 +562,12 @@ public class SensorChange {
 
         return isValid(result)
                 ? result
-                : new float[3];
+                : ZERO_VALUES;
     }
+
+    // ==========================================
+    // VALIDACIÓN DE DATOS
+    // ==========================================
 
     private static boolean isValid(float[] values) {
 
@@ -476,10 +579,11 @@ public class SensorChange {
 
             if (Float.isNaN(values[i]) ||
                     Float.isInfinite(values[i])) {
+
                 return false;
             }
         }
 
         return true;
     }
-                }
+}
