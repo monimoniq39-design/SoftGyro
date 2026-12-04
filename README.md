@@ -130,4 +130,4 @@ No. SoftGyro está desarrollado exclusivamente para Android y depende de la arqu
 
 ## Licencia
 
-Distribuido bajo la licencia **GNU Lesser General Public License v3.0 (LGPL-3.0)**, respetando los términos del proyecto original de *frazew*. Consulta el archivo `LICENSE` para más detalles.
+Distribuido bajo la licencia **GNU Lesser General Public License v3.0 (LGPL-3.0)**, respetando los términos del proyecto original de *frazew*. Consultá el archivo `LICENSE` para más detalles.
