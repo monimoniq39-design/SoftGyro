@@ -13,8 +13,8 @@
         android:layout_height="?attr/actionBarSize"
         android:background="?attr/colorPrimary"
         android:elevation="4dp"
-        android:theme="@style/ThemeOverlay.AppCompat.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Light"
+        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
+        app:popupTheme="@style/ThemeOverlay.AppCompat.Dark"
         android:layout_alignParentTop="true" />
 
     <RelativeLayout
@@ -198,6 +198,14 @@
                 android:layout_centerHorizontal="true"
                 android:text="..."
                 android:textAppearance="?android:attr/textAppearanceMedium" />
+            <Button
+                android:id="@+id/btnCheckUpdates"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_below="@id/gyroscopeTheoryValues"
+                android:layout_centerHorizontal="true"
+                android:layout_marginTop="24dp"
+                android:text="Buscar actualizaciones" />
 
         </RelativeLayout>
     </RelativeLayout>
