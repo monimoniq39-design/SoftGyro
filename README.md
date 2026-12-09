@@ -1,6 +1,6 @@
 # SoftGyro - Giroscopio Virtual para Android
 
-"📥 Descargar la última versión APK (v0.4-BETA)" (https://github.com/monimoniq39-design/SoftGyro/releases/tag/v0.3-BETA)
+"📥 Descargar la última versión APK (v0.4-BETA)" (https://github.com/monimoniq39-design/SoftGyro/releases/tag/v0.4-BETA)
 
 Giroscopio virtual para Android 10 a 16 en dispositivos que no cuentan con un giroscopio físico. Android 17 cuenta con soporte experimental.
 
