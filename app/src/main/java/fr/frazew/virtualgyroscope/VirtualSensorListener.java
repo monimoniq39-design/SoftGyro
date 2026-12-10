@@ -1,4 +1,3 @@
-
 package fr.frazew.virtualgyroscope;
 
 import android.hardware.Sensor;
@@ -32,9 +31,14 @@ public class VirtualSensorListener implements SensorEventListener {
             return;
         }
 
-        if (event.sensor.getType() != registeredSensor.getType()) {
-            return;
-        }
+        // v0.4 MEDIANA: CORREGIDO
+        // Antes hacia: if (event.sensor.getType() != registeredSensor.getType()) return;
+        // Eso estaba mal, vos. Porque este listener escucha
+        // acelerometro y brujula, pero registeredSensor es
+        // giroscopio virtual. Entonces tiraba todos los eventos
+        // de acelerometro y brujula y no llegaba nada.
+        // Ahora no filtramos por tipo, dejamos que API24 y
+        // SensorChange hagan el trabajo. Este solo reenvia.
 
         realListener.onSensorChanged(event);
     }
@@ -54,8 +58,9 @@ public class VirtualSensorListener implements SensorEventListener {
             return;
         }
 
-        if (sensor.getType() == registeredSensor.getType()) {
-            realListener.onAccuracyChanged(registeredSensor, accuracy);
-        }
+        // v0.4 MEDIANA: mismo arreglo, no filtrar por tipo
+        // El sensor que llega aca es acelerometro o brujula,
+        // no el virtual. Lo reenviamos igual.
+        realListener.onAccuracyChanged(registeredSensor, accuracy);
     }
 }
