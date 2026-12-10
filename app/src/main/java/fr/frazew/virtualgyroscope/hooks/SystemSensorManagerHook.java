@@ -114,6 +114,14 @@ public class SystemSensorManagerHook {
             }
         }
 
+        // v0.4 MEDIANA - LO CHIQUITITO YA PUESTO ACA, VOS
+        // Si no hay acelerometro, minDelay queda en 0 y puede colgar.
+        // Lo ponemos en 10000 por defecto.
+        int safeMinDelay = minDelayAccelerometer;
+        if (safeMinDelay <= 0) {
+            safeMinDelay = 10000;
+        }
+
         // Arreglo Duplicados: chequeamos duplicados entre virtuales tambien
         Set<Integer> seenVirtualHandles = new HashSet<>();
         int nextFreeHandle = 1000;
@@ -238,7 +246,7 @@ public class SystemSensorManagerHook {
                     virtualSensor,
                     "mMinDelay",
                     model.minDelay == -1
-                            ? minDelayAccelerometer
+                            ? safeMinDelay
                             : model.minDelay
             );
 
