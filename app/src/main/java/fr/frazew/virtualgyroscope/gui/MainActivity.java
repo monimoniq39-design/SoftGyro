@@ -264,14 +264,24 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onDestroy() {
-
+        // v0.4 MEDIANA: CORREGIDO - si un listener es null (porque
+        // el celu no tiene ese sensor), no intentar desregistrarlo
+        // porque puede crashear al salir de la app.
         if (sensorManager != null) {
-            sensorManager.unregisterListener(accelerometerListener);
-            sensorManager.unregisterListener(magneticListener);
-            sensorManager.unregisterListener(gyroListener);
-            sensorManager.unregisterListener(virtualListener);
+            if (accelerometerListener != null) {
+                sensorManager.unregisterListener(accelerometerListener);
+            }
+            if (magneticListener != null) {
+                sensorManager.unregisterListener(magneticListener);
+            }
+            if (gyroListener != null) {
+                sensorManager.unregisterListener(gyroListener);
+            }
+            if (virtualListener != null) {
+                sensorManager.unregisterListener(virtualListener);
+            }
         }
 
         super.onDestroy();
     }
-}
+                }
