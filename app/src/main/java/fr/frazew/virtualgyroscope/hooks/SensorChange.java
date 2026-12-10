@@ -25,8 +25,13 @@ public class SensorChange {
     private static final float NS2S = 1.0F / 1_000_000_000F;
     private static final float LOWPASS_ALPHA = 0.35F;
     private static final float YAW_LOWPASS_ALPHA = 0.6F;
+    // v0.4 MEDIANA: Game Rotation mas rapido para que no se sienta lento
+    private static final float GAME_ROTATION_ALPHA = 0.5F;
     private static final float MAX_GYRO_RATE = 12.0F;
     private static final float DEADZONE = 0.01F;
+    // v0.4 MEDIANA: antes era 3.0F y se cortaba cuando movias rapido
+    // ahora 4.5F para que no devuelva 0,0,0 tan facil
+    private static final float ACC_MAG_TOLERANCE = 4.5F;
 
     private static final int DUMMY_GYROSCOPE = 42;
 
@@ -153,6 +158,9 @@ public class SensorChange {
 
             // Funciona únicamente con acelerómetro.
             // No necesita brújula física.
+            // LIMITACION HONESTA v0.4: yaw = 0 siempre porque
+            // sin giroscopio real no se puede saber el giro
+            // para los lados. Pitch y Roll si andan bien.
 
             float[] quaternion = getGameRotationQuaternion();
 
@@ -383,7 +391,10 @@ public class SensorChange {
 
                 float alpha;
 
-                if ((sensorType == Sensor.TYPE_GYROSCOPE ||
+                if (sensorType == Sensor.TYPE_GAME_ROTATION_VECTOR) {
+                    // v0.4: Game Rotation mas rapido
+                    alpha = GAME_ROTATION_ALPHA;
+                } else if ((sensorType == Sensor.TYPE_GYROSCOPE ||
                         sensorType == DUMMY_GYROSCOPE) && i == 2) {
 
                     alpha = YAW_LOWPASS_ALPHA;
@@ -440,8 +451,9 @@ public class SensorChange {
                 accelerometerValues[2] * accelerometerValues[2]
         );
 
-        // Evita movimientos bruscos y lecturas incorrectas
-        if (Math.abs(accMag - 9.81F) > 3.0F) {
+        // v0.4 MEDIANA: antes 3.0F, ahora 4.5F
+        // Evita que se corte cuando moves rapido
+        if (Math.abs(accMag - 9.81F) > ACC_MAG_TOLERANCE) {
 
             return ZERO_VALUES;
         }
@@ -586,4 +598,4 @@ public class SensorChange {
 
         return true;
     }
-}
+        }
