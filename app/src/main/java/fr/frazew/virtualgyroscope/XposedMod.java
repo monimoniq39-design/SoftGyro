@@ -408,7 +408,6 @@ public class XposedMod implements IXposedHookLoadPackage {
                         }
 
                         // LOS 2 AL MAXIMO: acelerometro y brujula en FASTEST = 0
-                        // Antes accel era 10000 y mag era 0, ahora los 2 en 0
                         int accelPeriod = 0;
                         int magPeriod = 0;
 
@@ -449,24 +448,27 @@ public class XposedMod implements IXposedHookLoadPackage {
                         VirtualRegistration existing =
                                 findRegistration(sm, listener, sensor);
 
+                        // v0.4 MEDIANA: CORREGIDO
+                        // Antes reusaba el mismo VirtualSensorListener para
+                        // diferentes sensores virtuales (ej: Giroscopio y
+                        // Game Rotation). Eso mezclaba los tipos.
+                        // Ahora: si ya existe para ESTE tipo, lo reusamos.
+                        // Si es para otro tipo, creamos uno nuevo para ese tipo.
+                        // Y borramos la variable alreadyRegistered que no servia.
+
                         VirtualSensorListener special;
 
                         if (existing != null) {
                             special = existing.virtualListener;
-
                         } else {
-                            VirtualRegistration any = findAnyRegistration(sm, listener);
-                            if (any != null) {
-                                special = any.virtualListener;
-                            } else {
-                                special = new VirtualSensorListener(
-                                        listener,
-                                        sensor
-                                );
-                            }
+                            special = new VirtualSensorListener(
+                                    listener,
+                                    sensor
+                            );
                         }
 
-                        boolean alreadyRegistered = findAnyRegistration(sm, listener) != null && existing == null && findRegistration(sm, listener, sensor) == null;
+                        // Solo registramos acelerometro y brujula una vez
+                        // por listener, no por cada sensor virtual
                         boolean needRegisterSensors = (findAnyRegistration(sm, listener) == null);
 
                         if (needRegisterSensors) {
@@ -693,4 +695,4 @@ public class XposedMod implements IXposedHookLoadPackage {
                 }
         );
     }
-	
+	}
