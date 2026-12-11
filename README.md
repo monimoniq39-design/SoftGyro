@@ -121,7 +121,8 @@ SoftGyro procesa las lecturas de los sensores físicos con filtros matemáticos 
 
 > **Recomendación:** no modifiques estos valores en el código fuente sin comprender cómo afectan al funcionamiento y la estabilidad del algoritmo.
 
----
+## Instalación para teléfonos que no tienen Root:
+## Paso 1: Para los teléfonos que no tienen rooteado el celular se requiere dos herramientas adicionales llamadas Shizuku y
 
 ## Preguntas frecuentes (FAQ)
 
