@@ -122,7 +122,14 @@ SoftGyro procesa las lecturas de los sensores físicos con filtros matemáticos 
 > **Recomendación:** no modifiques estos valores en el código fuente sin comprender cómo afectan al funcionamiento y la estabilidad del algoritmo.
 
 ## Instalación para teléfonos que no tienen Root:
-## Paso 1: Para los teléfonos que no tienen rooteado el celular se requiere dos herramientas adicionales llamadas Shizuku y
+Paso 1: Para los teléfonos que no tienen rooteado el celular se requiere dos herramientas adicionales llamadas Shizuku y LSPatch. paso obligatorio es este.
+Paso 2: En LSPatch asegúrate de tener shizuku prendido. si no sabes prenderlo puedes ver tutoriales de Cómo prender shizuku. deberías parecerte de que shizuku esté andando dentro de la aplicación LSPatch.
+Paso 3: van abajo abajo donde están los botones y selecciona la cosa de la izquierda cuando te aparezca un símbolo más y te aparezca Aún no tienes añadido parcheada aplicaciones.
+Paso 4: selecciona la carpeta de destino dónde vas a colocar tus parches.
+Paso 5: selecciona una aplicación de que tengas instalada o desde el almacenamiento APK para parchearla instalarle el módulo que tenemos acá.
+Paso 6: espere que termine de parchear.
+paso 7: una vez ya listo instala el apk o la aplicación que te da LSPatch ya parcheada.
+# Terminaste la operación con éxito!
 
 ## Preguntas frecuentes (FAQ)
 
