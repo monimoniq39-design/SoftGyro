@@ -121,15 +121,49 @@ SoftGyro procesa las lecturas de los sensores físicos con filtros matemáticos 
 
 > **Recomendación:** no modifiques estos valores en el código fuente sin comprender cómo afectan al funcionamiento y la estabilidad del algoritmo.
 
-## Instalación para teléfonos que no tienen Root:
-Paso 1: Para los teléfonos que no tienen rooteado el celular se requiere dos herramientas adicionales llamadas Shizuku y LSPatch. paso obligatorio es este.
-Paso 2: En LSPatch asegúrate de tener shizuku prendido. si no sabes prenderlo puedes ver tutoriales de Cómo prender shizuku. deberías parecerte de que shizuku esté andando dentro de la aplicación LSPatch.
-Paso 3: van abajo abajo donde están los botones y selecciona la cosa de la izquierda cuando te aparezca un símbolo más y te aparezca Aún no tienes añadido parcheada aplicaciones.
-Paso 4: selecciona la carpeta de destino dónde vas a colocar tus parches.
-Paso 5: selecciona una aplicación de que tengas instalada o desde el almacenamiento APK para parchearla instalarle el módulo que tenemos acá.
-Paso 6: espere que termine de parchear.
-paso 7: una vez ya listo instala el apk o la aplicación que te da LSPatch ya parcheada.
-# Terminaste la operación con éxito!
+## 📱 Instalación sin Root (usando Shizuku y LSPatch)
+
+Si tu dispositivo no tiene acceso Root, puedes inyectar **SoftGyro** directamente en una aplicación específica utilizando **Shizuku** y **LSPatch**. Este método modifica únicamente la aplicación elegida, por lo que no altera el sistema ni conlleva riesgos para tu teléfono.
+
+### Requisitos previos
+1. Descargar e instalar **SoftGyro** (desde la sección *Releases* de este repositorio).
+2. Descargar e instalar **Shizuku** (disponible en Google Play o GitHub).
+3. Descargar e instalar **LSPatch** (desde su repositorio oficial en GitHub).
+
+---
+
+### Pasos de instalación
+
+1. **Activa Shizuku:**
+   * Abre la aplicación **Shizuku** e iníciala siguiendo sus instrucciones (puedes hacerlo mediante *Depuración inalámbrica* en Android 11+ o conectando el teléfono a una PC por ADB).
+   * Verifica que en la pantalla principal aparezca el estado **"Shizuku se está ejecutando"**.
+
+2. **Configura LSPatch:**
+   * Abre **LSPatch** y concede el permiso de Shizuku cuando te lo solicite.
+   * Asegúrate de que en la pestaña principal (*Inicio*) aparezca el servicio de Shizuku activo en verde.
+   * Si es la primera vez que lo abres, selecciona una carpeta en tu almacenamiento interno donde se guardarán los archivos APK parcheados.
+
+3. **Selecciona la aplicación a parchar:**
+   * Ve a la pestaña **Gestionar** (el ícono cuadrado en la barra inferior).
+   * Toca el botón **`+`** en la esquina inferior derecha.
+   * Elige la aplicación que deseas modificar desde tu lista de apps instaladas o selecciona su archivo `.apk` desde el almacenamiento.
+
+4. **Inyecta el módulo SoftGyro:**
+   * En las opciones de parcheo, selecciona el modo **Local** (o *Integrado* si quieres que el módulo quede incrustado dentro del APK).
+   * Toca en **Incrustar módulos** (*Embed modules*), busca **SoftGyro** en la lista y márcalo.
+   * Presiona **Iniciar parcheo** y espera a que finalice el proceso.
+
+5. **Instala la aplicación parcheada:**
+   * Una vez terminado el parcheo, desinstala la aplicación original de tu teléfono (esto es obligatorio porque la firma digital cambia). *(Nota: haz una copia de tus datos o progreso antes de desinstalar).*
+   * Toca el botón **Instalar** dentro de LSPatch (o busca el APK generado en la carpeta que elegiste) para instalar la versión modificada.
+   * ¡Listo! Abre la aplicación y el giroscopio virtual ya estará funcionando en ella.
+
+---
+
+### ⚠️ Notas importantes para usuarios sin Root
+* **Actualizaciones:** Las aplicaciones parcheadas no se pueden actualizar desde Google Play Store.
+* **Inicio de sesión:** Algunos juegos pueden presentar fallos al iniciar sesión con cuentas de Google Play Juegos debido al cambio de firma del APK.
+* **Apps protegidas:** Ciertos juegos en línea con sistemas anti-trampas pueden cerrarse al detectar que el APK fue modificado.
 
 ## Preguntas frecuentes (FAQ)
 
